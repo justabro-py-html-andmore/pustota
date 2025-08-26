@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Particles Around Circle</title>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: #111;
+    font-family: sans-serif;
+  }
+  canvas {
+    display: block;
+    touch-action: none;
+  }
+  #toggleBtn, #channelBtn {
+    position: absolute;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    z-index: 10;
+    border: none;
+    border-radius: 5px;
+    background: #222;
+    color: white;
+  }
+  #toggleBtn {
+    top: 20px;
+    left: 20px;
+  }
+  #channelBtn {
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-decoration: none;
+    display: inline-block;
+  }
+</style>
+</head>
+<body>
+<button id="toggleBtn">Toggle</button>
+<a href="https://t.me/hellokitty_vf" target="_blank" id="channelBtn">zxc channel</a>
+<canvas id="canvas"></canvas>
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let attract = true;
+document.getElementById('toggleBtn').onclick = () => attract = !attract;
+
+const circle = { x: canvas.width/2, y: canvas.height/2, radius: 50 };
+const particles = [];
+const particleCount = 600;
+
+for (let i = 0; i < particleCount; i++) {
+  particles.push({
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height,
+    vx: (Math.random()-0.5)*1.5,
+    vy: (Math.random()-0.5)*1.5,
+    size: Math.random()*2 + 0.5
+  });
+}
+
+let dragging = false;
+function startDrag(e) {
+  e.preventDefault();
+  let mx = e.clientX || e.touches[0].clientX;
+  let my = e.clientY || e.touches[0].clientY;
+  const dx = mx - circle.x;
+  const dy = my - circle.y;
+  if (Math.sqrt(dx*dx + dy*dy) < circle.radius + 20) dragging = true;
+}
+function drag(e) {
+  if (!dragging) return;
+  let mx = e.clientX || e.touches[0].clientX;
+  let my = e.clientY || e.touches[0].clientY;
+  circle.x = mx;
+  circle.y = my;
+}
+function endDrag(e) { dragging = false; }
+
+canvas.addEventListener('mousedown', startDrag);
+canvas.addEventListener('mousemove', drag);
+canvas.addEventListener('mouseup', endDrag);
+canvas.addEventListener('touchstart', startDrag);
+canvas.addEventListener('touchmove', drag);
+canvas.addEventListener('touchend', endDrag);
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Круг
+  ctx.beginPath();
+  ctx.arc(circle.x, circle.y, circle.radius, 0, Math.PI*2);
+  ctx.fillStyle = '#444';
+  ctx.fill();
+  ctx.closePath();
+
+  particles.forEach(p => {
+    if (attract) {
+      let dx = circle.x - p.x;
+      let dy = circle.y - p.y;
+      let dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist > circle.radius) {
+        p.vx += dx*0.001;
+        p.vy += dy*0.001;
+      }
+    } else {
+      let dx = p.x - circle.x;
+      let dy = p.y - circle.y;
+      let dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < circle.radius + 50) {
+        p.vx += dx*0.01;
+        p.vy += dy*0.01;
+      }
+    }
+
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vx *= 0.98;
+    p.vy *= 0.98;
+
+    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+    ctx.fillStyle = 'white';
+    ctx.fill();
+    ctx.closePath();
+  });
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+</body>
+</html>
